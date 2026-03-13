@@ -10,6 +10,7 @@ import { ColorTheme } from './types/ColorTheme';
 export class Minimap implements UIObject {
   private ctx!: CanvasRenderingContext2D;
   private lastParams: RenderParameters | null = null;
+  private currentScale: number = 4;
 
   private _onViewportChangeHandler: ((pos?: VectorLike) => void) | null = null;
   private boundingBox: Rect;
@@ -52,8 +53,8 @@ export class Minimap implements UIObject {
     };
     if (this._onViewportChangeHandler) {
       this._onViewportChangeHandler({
-        x: this.mousePosition.x / 4,
-        y: this.mousePosition.y / 4,
+        x: this.mousePosition.x / this.currentScale,
+        y: this.mousePosition.y / this.currentScale,
       });
     }
   }
@@ -62,7 +63,16 @@ export class Minimap implements UIObject {
     if (!ctx) return;
     const { stage } = params;
     if (!stage) return;
-    this.boundingBox.h = stage.goalY * 4;
+
+    // 미니맵 최대 높이를 화면에 맞게 조정 (최대 400px)
+    const maxMinimapHeight = 400;
+    const baseScale = 4;
+    const naturalHeight = stage.goalY * baseScale;
+    const scale = naturalHeight > maxMinimapHeight ? (maxMinimapHeight / stage.goalY) : baseScale;
+
+    this.currentScale = scale;
+    this.boundingBox.h = stage.goalY * scale;
+    this.boundingBox.w = 26 * scale;
 
     this.lastParams = params;
 
@@ -70,7 +80,7 @@ export class Minimap implements UIObject {
     ctx.save();
     ctx.fillStyle = params.theme.minimapBackground;
     ctx.translate(10, 10);
-    ctx.scale(4, 4);
+    ctx.scale(scale, scale);
     ctx.fillRect(0, 0, 26, stage.goalY);
 
     this.ctx.lineWidth = 3 / (params.camera.zoom + initialZoom);

@@ -79,7 +79,7 @@ export class RankRenderer implements UIObject {
     ctx.fillText(`${winners.length} / ${winners.length + marbles.length}`, width - 5, this.fontHeight);
 
     ctx.beginPath();
-    ctx.rect(width - 150, this.fontHeight + 2, width, this.maxY);
+    ctx.rect(width - 250, this.fontHeight + 2, width, this.maxY);
     ctx.clip();
 
     ctx.translate(0, -startY);

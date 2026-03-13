@@ -28,11 +28,15 @@ export interface EntityPolylineShape extends EntityShapeBase {
 
 export type EntityShape = EntityBoxShape | EntityCircleShape | EntityPolylineShape;
 
+// 특수 효과 타입
+export type EntityEffect = 'explode' | 'bounce' | 'speedup' | 'slow' | 'nudge';
+
 export type EntityPhysicalProps = {
   density: number;
   restitution: number;
   angularVelocity: number;
   life?: number;
+  effect?: EntityEffect;  // 마블이 닿으면 발동되는 특수 효과
 };
 
 export interface MapEntity {
@@ -48,4 +52,5 @@ export interface MapEntityState {
   angle: number;
   shape: EntityShape;
   life: number;
+  effect?: EntityEffect;  // 특수 효과
 }
